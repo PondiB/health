@@ -7,37 +7,56 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Schema identifier is now `v0.2.0`. Twelve fields, each specific to health; one required (`health:data_type`)
+and one conditional (`health:week_system`). Fields that duplicated core STAC or other extensions are removed.
+
 ### Added
 
-- Lean 16-field schema aligned with MOOD / GEOAI4EI metadata requirements.
-- `host_distribution` value in the `data_type` enum for species distribution and suitability maps.
-- MOOD metadata crosswalk table mapping ISO 19115 / INSPIRE attributes to STAC fields.
-- Thirteen GEOAI4EI examples covering all MOOD data types:
-  - Covariates (5): ERA5-Land temperature, ERA5 precipitation (Fourier), VIIRS vegetation (Fourier),
-    ERA5 relative humidity (Fourier), wind speed and direction.
-  - Vectors (2): *Aedes sticticus* mosquito, *Dermacentor reticulatus* tick.
-  - Hosts (3): wild boar (*Sus scrofa*), Laridae seabirds, common vole (*Microtus arvalis*).
-  - Epidemiological (2): RVF cases (Mauritania/Senegal), Ebola news (DRC/Uganda).
-  - Model output (1): WNV *Culex* suitability (Europe).
-- Disease scenario coverage table for RVF, CCHF, Ebola, HPAI, WNV, TBE, Hanta, MPOX.
-- Collection example for GEOAI4EI environmental covariates.
+- `health:measure`: line list, event, count, rate, prevalence, presence, abundance, suitability.
+- `health:host_taxa` for host and reservoir species.
+- `health:case_status`: suspected, probable, confirmed, unspecified.
+- `health:disaggregation`: sex, gender, age.
+- `denominator` link relation for `rate` data.
+- `dekadal` value for `health:temporal_resolution`.
+- Example: Eurostat `hlth_cd_asdr2` standardised death rate by NUTS 2 (rate, sex/age, denominator link).
 
 ### Changed
 
-- Schema streamlined to 16 fields with one required (`data_type`) and one conditional (`week_system`).
-- `data_type` enum: 9 values covering covariates, vectors, hosts, epi, and model outputs.
-- Full MOOD metadata crosswalk table (ISO 19115 / INSPIRE to STAC).
+- `health:data_type` values: `outcome`, `vector`, `host`, `covariate`, `environmental_sample`,
+  `digital_signal`, `model_output`. Count, rate and mortality distinctions moved to `health:measure`.
+- `health:disease_codes`, `health:pathogen_taxa`, `health:vector_taxa`, `health:host_taxa` require
+  prefixed identifiers (`ICD10:`, `ICD11:`, `SNOMEDCT:`, `NCBITaxon:`, `GBIF:`) and unique items.
+- Renamed `health:pathogen_taxon_ids` to `health:pathogen_taxa` and `health:vector_species` to `health:vector_taxa`.
+- Renamed `health:gdpr_status` to `health:personal_data`
+  (values `none`, `aggregated`, `anonymised`, `pseudonymised`, `identifiable`).
+- `health:spatial_unit` now carries the classification version (`NUTS-2021:3`) and is only for areal aggregates.
+- Examples use STAC 1.1.0; Ebola news reclassified from case reports to `digital_signal`.
+- Example files `item-epidemiological-*` renamed to `item-outcome-rvf.json` and `item-digital-signal-ebola-news.json`.
+- README reduced to the specification.
 
 ### Removed
 
-- Surveillance-vintage fields: `reference_date_type`, `reporting_lag_days`, `revision_status`.
-- Disclosure-control fields: `minimum_cell_size`, `suppression_method`.
-- Demographic-disaggregation fields: `population_denominator`, `sex_disaggregated`, `age_bands_available`.
-- Surveillance fields: `surveillance_type`, `case_definition_url`, `ascertainment_note`.
-- Governance fields: `data_use_agreement_url`, `data_controller`.
-- Context fields: `countermeasures_period`, `outbreak_phase`.
-- AI fairness field: `bias_evaluation_url`.
-- All prior surveillance-oriented examples (ECDC, RKI, PCM-DPC, etc.) and `examples/assets/`.
+- `health:keywords` (use core `keywords`), `health:data_source_system` (use `providers`),
+  `health:data_version` (use version extension `version`), `health:data_as_of` (use core `updated`).
+- `health:spatial_coverage` (use `geometry`/`bbox`), `health:access_level` (not health-specific),
+  `health:spatial_unit_version` (merged into `health:spatial_unit`).
+- `health:completeness_score` (no defined computation) and `health:uncertainty_type` (model metadata).
+- Fields from 0.1.0: `reference_date_type`, `reporting_lag_days`, `revision_status`, `minimum_cell_size`,
+  `suppression_method`, `population_denominator` (now a `denominator` link), `sex_disaggregated` and
+  `age_bands_available` (now `health:disaggregation`), `surveillance_type`, `case_definition_url`
+  (now `health:case_status` plus a link), `ascertainment_note`, `data_use_agreement_url`, `data_controller`,
+  `countermeasures_period`, `outbreak_phase`, `bias_evaluation_url`.
+- `ecdc` value of `health:week_system` (ECDC reports in ISO 8601 weeks).
+- README sections on LangChain/RAG, pgstac agents and the MOOD crosswalk (project documentation, not specification).
+
+### Fixed
+
+- GBIF keys in examples pointed to other species: *Aedes sticticus* `1652209` → `1651405`,
+  *Dermacentor reticulatus* `2178242` → `2183432`, *Culex pipiens*/*modestus* `1652237`/`4525843` → `1652991`/`1653695`.
+- Pathogen taxa: `NCBITaxon:1980471` (Hantaan orthohantavirus) → `1980442` (*Orthohantavirus*) for the common vole;
+  `NCBITaxon:1980456` → `1980519` (Crimean-Congo hemorrhagic fever orthonairovirus).
+- *Dermacentor* example: removed `A68.1` (tick-borne relapsing fever); common vole example: Tula, not Puumala, orthohantavirus.
+- Host examples no longer carry human ICD codes; the pathogen taxa identify the disease system.
 
 ## [0.1.0] - 2026-07-23
 
