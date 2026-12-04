@@ -1,9 +1,10 @@
 {
-  "stac_version": "1.0.0",
+  "stac_version": "1.1.0",
   "stac_extensions": [
     "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
     "https://stac-extensions.github.io/scientific/v1.0.0/schema.json",
-    "https://stac-extensions.github.io/health/v0.1.0/schema.json"
+    "https://stac-extensions.github.io/version/v1.2.0/schema.json",
+    "https://stac-extensions.github.io/health/v0.2.0/schema.json"
   ],
   "type": "Feature",
   "id": "era5-precip-fourier-1km-er-2010-2024",
@@ -46,23 +47,27 @@
     "end_datetime": "2024-12-31T23:59:59Z",
     "title": "ERA5 precipitation Fourier-processed 1 km — Europe (2010–2024)",
     "description": "ERA5 total precipitation Fourier-processed to seasonal components at 1 km resolution over Europe. Temporal Fourier Analysis (TFA) extracts mean, amplitude, and phase for annual and sub-annual harmonics. Covariate for vector-borne disease risk mapping.",
-    "health:data_type": "covariate",
-    "health:temporal_resolution": "multi_year",
-    "health:spatial_unit": "grid_1km",
-    "health:access_level": "open",
-    "health:gdpr_status": "open_data",
-    "health:data_source_system": "era5_ecmwf",
-    "health:data_version": "2.0.0",
     "proj:code": "EPSG:4326",
     "sci:doi": "10.5281/zenodo.16644554",
     "sci:citation": "Wint, W. et al. (2024). 2010–2024 ERA5 Precipitation Rainfall Fourier Processed 1k ER [Data set]. Zenodo. https://doi.org/10.5281/zenodo.16644554",
-    "health:keywords": [
+    "keywords": [
       "precipitation",
       "ERA5",
       "rainfall",
       "Fourier processed",
       "TFA"
-    ]
+    ],
+    "providers": [
+      {
+        "name": "European Centre for Medium-Range Weather Forecasts (ECMWF)",
+        "roles": [
+          "producer"
+        ]
+      }
+    ],
+    "version": "2.0.0",
+    "health:data_type": "covariate",
+    "health:temporal_resolution": "multi_year"
   },
   "links": [
     {
@@ -87,8 +92,7 @@
       "title": "Fourier-processed precipitation components (ZIP of GeoTIFFs)",
       "roles": [
         "data"
-      ],
-      "health:data_type": "covariate"
+      ]
     }
   }
 }

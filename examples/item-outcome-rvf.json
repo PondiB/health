@@ -1,8 +1,9 @@
 {
-  "stac_version": "1.0.0",
+  "stac_version": "1.1.0",
   "stac_extensions": [
     "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
-    "https://stac-extensions.github.io/health/v0.1.0/schema.json"
+    "https://stac-extensions.github.io/version/v1.2.0/schema.json",
+    "https://stac-extensions.github.io/health/v0.2.0/schema.json"
   ],
   "type": "Feature",
   "id": "rvf-cases-mauritania-senegal-2025",
@@ -45,39 +46,42 @@
     "end_datetime": "2025-12-31T23:59:59Z",
     "title": "Rift Valley Fever human and animal cases — Mauritania and Senegal (2025)",
     "description": "Reported human and animal RVF cases during the 2025 epidemic in Mauritania and Senegal. Official case notification data compiled by CIRAD. Access is restricted pending publication and data use agreement.",
-    "health:data_type": "case_reports",
-    "health:disease_codes": [
-      "A92.4"
-    ],
-    "health:pathogen_taxon_ids": [
-      "NCBITaxon:11588"
-    ],
-    "health:spatial_unit": "national",
-    "health:temporal_resolution": "weekly",
-    "health:week_system": "iso_8601",
-    "health:spatial_coverage": [
-      "MRT",
-      "SEN"
-    ],
-    "health:access_level": "controlled_access",
-    "health:gdpr_status": "pseudonymised",
-    "health:data_source_system": "cirad",
-    "health:data_version": "1.0.0",
     "proj:code": "EPSG:4326",
-    "health:keywords": [
+    "keywords": [
       "RVF",
       "Rift Valley Fever",
       "Mauritania",
       "Senegal",
       "epidemic",
       "case reports"
-    ]
+    ],
+    "providers": [
+      {
+        "name": "CIRAD",
+        "roles": [
+          "producer"
+        ]
+      }
+    ],
+    "version": "1.0.0",
+    "health:data_type": "outcome",
+    "health:measure": "count",
+    "health:disease_codes": [
+      "ICD10:A92.4"
+    ],
+    "health:pathogen_taxa": [
+      "NCBITaxon:11588"
+    ],
+    "health:spatial_unit": "country",
+    "health:temporal_resolution": "weekly",
+    "health:week_system": "iso_8601",
+    "health:personal_data": "aggregated"
   },
   "links": [
     {
       "rel": "self",
       "type": "application/geo+json",
-      "href": "https://raw.githubusercontent.com/PondiB/health/main/examples/item-epidemiological-rvf.json"
+      "href": "https://raw.githubusercontent.com/PondiB/health/main/examples/item-outcome-rvf.json"
     }
   ],
   "assets": {
@@ -87,8 +91,7 @@
       "title": "Weekly case counts by country (CSV)",
       "roles": [
         "data"
-      ],
-      "health:data_type": "case_reports"
+      ]
     }
   }
 }

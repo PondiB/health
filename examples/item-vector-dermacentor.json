@@ -1,8 +1,8 @@
 {
-  "stac_version": "1.0.0",
+  "stac_version": "1.1.0",
   "stac_extensions": [
     "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
-    "https://stac-extensions.github.io/health/v0.1.0/schema.json"
+    "https://stac-extensions.github.io/health/v0.2.0/schema.json"
   ],
   "type": "Feature",
   "id": "dermacentor-reticulatus-europe-distribution",
@@ -44,40 +44,35 @@
     "start_datetime": "2020-01-01T00:00:00Z",
     "end_datetime": "2024-12-31T23:59:59Z",
     "title": "Dermacentor reticulatus distribution — Europe",
-    "description": "Occurrence records and modelled distribution of the ornate cow tick (Dermacentor reticulatus) across Europe. Principal vector for Babesia canis, canine babesiosis, and CCHF virus in parts of its range. Supports GEOAI4EI tick-borne disease and wildlife-interface scenarios.",
-    "health:data_type": "vector_occurrence",
-    "health:disease_codes": [
-      "A68.1",
-      "A98.0"
-    ],
-    "health:pathogen_taxon_ids": [
-      "NCBITaxon:1980456"
-    ],
-    "health:vector_species": [
-      "GBIF:2178242"
-    ],
-    "health:spatial_unit": "grid_1km",
-    "health:temporal_resolution": "annual",
-    "health:spatial_coverage": [
-      "DEU",
-      "FRA",
-      "POL",
-      "HUN",
-      "ROU",
-      "ITA"
-    ],
-    "health:access_level": "consortium_only",
-    "health:gdpr_status": "open_data",
-    "health:data_source_system": "cirad",
-    "health:completeness_score": 0.6,
+    "description": "Occurrence records and modelled distribution of the ornate cow tick (Dermacentor reticulatus) across Europe. Vector of Babesia canis (canine babesiosis) and a reported carrier of CCHF virus in parts of its range. Supports GEOAI4EI tick-borne disease and wildlife-interface scenarios.",
     "proj:code": "EPSG:4326",
-    "health:keywords": [
+    "keywords": [
       "Dermacentor reticulatus",
       "tick",
       "ornate cow tick",
       "vector",
       "CCHF"
-    ]
+    ],
+    "providers": [
+      {
+        "name": "CIRAD",
+        "roles": [
+          "producer"
+        ]
+      }
+    ],
+    "health:data_type": "vector",
+    "health:measure": "presence_only",
+    "health:disease_codes": [
+      "ICD10:A98.0"
+    ],
+    "health:pathogen_taxa": [
+      "NCBITaxon:3052518"
+    ],
+    "health:vector_taxa": [
+      "GBIF:2183432"
+    ],
+    "health:temporal_resolution": "annual"
   },
   "links": [
     {
@@ -93,8 +88,7 @@
       "title": "Occurrence point records (CSV)",
       "roles": [
         "data"
-      ],
-      "health:data_type": "vector_occurrence"
+      ]
     },
     "distribution": {
       "href": "https://example.com/geoai4ei/dermacentor-reticulatus-distribution.tif",
@@ -103,7 +97,8 @@
       "roles": [
         "data"
       ],
-      "health:data_type": "model_output"
+      "health:data_type": "model_output",
+      "health:measure": "suitability"
     }
   }
 }
