@@ -67,7 +67,7 @@
       "ICD10:A98.4"
     ],
     "health:pathogen_taxa": [
-      "NCBITaxon:186538"
+      "NCBITaxon:565995"
     ],
     "health:spatial_unit": "country",
     "health:temporal_resolution": "daily",

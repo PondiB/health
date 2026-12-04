@@ -75,7 +75,7 @@
     "health:spatial_unit": "country",
     "health:temporal_resolution": "weekly",
     "health:week_system": "iso_8601",
-    "health:personal_data": "pseudonymised"
+    "health:personal_data": "aggregated"
   },
   "links": [
     {

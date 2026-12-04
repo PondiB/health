@@ -47,15 +47,17 @@ and one conditional (`health:week_system`). Fields that duplicated core STAC or 
   (now `health:case_status` plus a link), `ascertainment_note`, `data_use_agreement_url`, `data_controller`,
   `countermeasures_period`, `outbreak_phase`, `bias_evaluation_url`.
 - `ecdc` value of `health:week_system` (ECDC reports in ISO 8601 weeks).
-- README sections on LangChain/RAG, pgstac agents and the MOOD crosswalk (project documentation, not specification).
+- README sections on LangChain/RAG, pgstac, LangGraph agents and the MOOD crosswalk (project documentation, not specification).
 
 ### Fixed
 
 - GBIF keys in examples pointed to other species: *Aedes sticticus* `1652209` → `1651405`,
   *Dermacentor reticulatus* `2178242` → `2183432`, *Culex pipiens*/*modestus* `1652237`/`4525843` → `1652991`/`1653695`.
 - Pathogen taxa: `NCBITaxon:1980471` (Hantaan orthohantavirus) → `1980442` (*Orthohantavirus*) for the common vole;
-  `NCBITaxon:1980456` → `1980519` (Crimean-Congo hemorrhagic fever orthonairovirus).
+  `NCBITaxon:1980456` (Andes orthohantavirus) → `3052518` (*Orthonairovirus haemorrhagiae*, CCHF virus) for *Dermacentor*;
+  `NCBITaxon:186538` (Zaire ebolavirus) → `565995` (Bundibugyo virus, the cause of the 2026 DRC/Uganda outbreak) for Ebola news.
 - *Dermacentor* example: removed `A68.1` (tick-borne relapsing fever); common vole example: Tula, not Puumala, orthohantavirus.
+- RVF example: `pseudonymised` → `aggregated`, as the asset holds weekly counts by country.
 - Host examples no longer carry human ICD codes; the pathogen taxa identify the disease system.
 
 ## [0.1.0] - 2026-07-23

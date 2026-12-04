@@ -67,7 +67,7 @@
       "ICD10:A98.0"
     ],
     "health:pathogen_taxa": [
-      "NCBITaxon:1980519"
+      "NCBITaxon:3052518"
     ],
     "health:vector_taxa": [
       "GBIF:2183432"
