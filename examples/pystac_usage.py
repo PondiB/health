@@ -1,8 +1,6 @@
-"""
-PySTAC usage examples for the STAC Health Extension.
+"""PySTAC usage for the STAC Health Extension.
 
-Demonstrates reading, querying, creating, and validating Items
-with health: fields — no PySTAC modifications required.
+health: fields are plain entries in item.properties, so PySTAC needs no plugin.
 
 Requirements:
     pip install pystac jsonschema
@@ -11,196 +9,72 @@ Requirements:
 import json
 from pathlib import Path
 
+import jsonschema
 import pystac
 
 EXAMPLES_DIR = Path(__file__).parent
+SCHEMA = json.loads((EXAMPLES_DIR.parent / "json-schema" / "schema.json").read_text())
+HEALTH_EXT = "https://stac-extensions.github.io/health/v0.2.0/schema.json"
 
 
-def get_health_fields(item: pystac.Item) -> dict:
-    """Return only the health: prefixed properties."""
+def health_fields(item: pystac.Item) -> dict:
     return {k: v for k, v in item.properties.items() if k.startswith("health:")}
 
 
-def load_all_items(directory: Path) -> list[pystac.Item]:
-    """Load all STAC Item JSON files from a directory."""
-    items = []
-    for f in sorted(directory.glob("item-*.json")):
-        items.append(pystac.Item.from_file(str(f)))
-    return items
-
-
-def search_items_by_health(
-    items: list[pystac.Item],
-    data_type: str | None = None,
-    disease_code: str | None = None,
-    country: str | None = None,
-    access_level: str | None = None,
-) -> list[pystac.Item]:
-    """Filter a list of STAC Items by health extension fields."""
-    results = items
-    if data_type:
-        results = [
-            it for it in results
-            if it.properties.get("health:data_type") == data_type
-        ]
-    if disease_code:
-        results = [
-            it for it in results
-            if disease_code in (it.properties.get("health:disease_codes") or [])
-        ]
-    if country:
-        results = [
-            it for it in results
-            if country in (it.properties.get("health:spatial_coverage") or [])
-        ]
-    if access_level:
-        results = [
-            it for it in results
-            if it.properties.get("health:access_level") == access_level
-        ]
-    return results
-
-
-HEALTH_SCHEMA_CONTEXT = """
-The STAC Health Extension adds these fields to geospatial datasets:
-
-Required:
-- health:data_type: one of case_reports, mortality, incidence_rate, mortality_rate,
-  vector_occurrence, host_distribution, covariate, model_output, environmental_sampling
-
-Optional:
-- health:keywords: subject keywords for faceted search (e.g. ["ERA5", "temperature"])
-- health:disease_codes: ICD-10/11 codes (e.g. "A92.3" for WNV, "A98.4" for Ebola)
-- health:pathogen_taxon_ids: NCBI Taxonomy IDs (e.g. "NCBITaxon:11082" for WNV)
-- health:vector_species: GBIF/NCBI taxon IDs for vector species
-- health:spatial_unit: grid_1km, NUTS3, national, etc.
-- health:temporal_resolution: event, daily, weekly, monthly, annual, multi_year
-- health:week_system: iso_8601, ecdc, mmwr (required when weekly)
-- health:spatial_coverage: ISO 3166-1 alpha-3 country codes
-- health:access_level: open, registered, controlled_access, consortium_only
-- health:gdpr_status: open_data, aggregated_published, anonymised, pseudonymised,
-  restricted_identifiable
-- health:data_version: publisher version string
-- health:data_source_system: source registry (era5_land, gbif, cirad, etc.)
-- health:data_as_of: RFC 3339 datetime of snapshot vintage
-- health:completeness_score: 0-1 fraction of expected records present
-- health:uncertainty_type: none, prediction_interval, posterior_variance, ensemble_spread
-"""
-
-
-def build_search_prompt(user_query: str) -> str:
-    """Build a prompt that gives an LLM the schema context for STAC search."""
-    return f"""{HEALTH_SCHEMA_CONTEXT}
-Given the above schema, translate this natural-language query into a structured
-STAC search filter:
-
-Query: {user_query}
-
-Return a JSON object with:
-- "data_type": the health:data_type value to filter on (or null)
-- "disease_codes": list of ICD-10 codes to match (or [])
-- "spatial_coverage": list of ISO 3166-1 alpha-3 country codes (or [])
-- "temporal_resolution": the resolution to filter on (or null)
-- "access_level": the access level to filter on (or null)
-"""
+def filter_items(items, data_type=None, disease_code=None, taxon=None):
+    """Filter Items by data type, prefixed disease code (e.g. ICD10:A92.3) or taxon CURIE."""
+    out = []
+    for it in items:
+        p = it.properties
+        if data_type and p.get("health:data_type") != data_type:
+            continue
+        if disease_code and disease_code not in p.get("health:disease_codes", []):
+            continue
+        if taxon:
+            taxa = (p.get("health:pathogen_taxa", []) + p.get("health:vector_taxa", [])
+                    + p.get("health:host_taxa", []))
+            if taxon not in taxa:
+                continue
+        out.append(it)
+    return out
 
 
 if __name__ == "__main__":
-    # 1. Read an existing Item and access health fields
-    item = pystac.Item.from_file(str(EXAMPLES_DIR / "item-covariate-temperature.json"))
+    items = [pystac.Item.from_file(str(f)) for f in sorted(EXAMPLES_DIR.glob("item-*.json"))]
 
-    print("=== Read Item ===")
-    print(f"ID:        {item.id}")
-    print(f"Data type: {item.properties['health:data_type']}")
-    print(f"Temporal:  {item.properties['health:temporal_resolution']}")
-    print(f"Source:    {item.properties['health:data_source_system']}")
-    print(f"Access:    {item.properties['health:access_level']}")
-    print()
+    print("=== Items by data_type ===")
+    for it in items:
+        print(f"  [{it.properties['health:data_type']:20s}] {it.id}")
 
-    # 2. Extract health fields
-    print("=== Health fields ===")
-    for key, val in get_health_fields(item).items():
-        print(f"  {key}: {val}")
-    print()
+    print("\n=== West Nile virus (ICD10:A92.3) ===")
+    for it in filter_items(items, disease_code="ICD10:A92.3"):
+        print(f"  {it.id}")
 
-    # 3. Load all examples and filter by data_type
-    all_items = load_all_items(EXAMPLES_DIR)
+    print("\n=== Culex pipiens (GBIF:1652991) ===")
+    for it in filter_items(items, taxon="GBIF:1652991"):
+        print(f"  {it.id}")
 
-    print("=== All Items by data_type ===")
-    for it in all_items:
-        dt = it.properties.get("health:data_type", "—")
-        print(f"  [{dt:20s}] {it.id}")
-    print()
-
-    covariates = [
-        it for it in all_items if it.properties.get("health:data_type") == "covariate"
-    ]
-    print(f"Covariates: {len(covariates)} items")
-
-    with_disease = [
-        it for it in all_items if it.properties.get("health:disease_codes")
-    ]
-    print(f"Items with disease_codes: {len(with_disease)} items")
-    for it in with_disease:
-        codes = it.properties["health:disease_codes"]
-        print(f"  {it.id}: {codes}")
-    print()
-
-    # 4. Create a new Item programmatically
+    # Create a weekly outcome Item; weekly series must declare a week system.
     new_item = pystac.Item(
-        id="era5-soil-moisture-weekly-eu-2020-2024",
-        geometry={
-            "type": "Polygon",
-            "coordinates": [[[-25, 34], [45, 34], [45, 72], [-25, 72], [-25, 34]]],
-        },
+        id="wnv-cases-nuts3-weekly-2024",
+        geometry={"type": "Polygon",
+                  "coordinates": [[[-25, 34], [45, 34], [45, 72], [-25, 72], [-25, 34]]]},
         bbox=[-25, 34, 45, 72],
         datetime=None,
         properties={
-            "start_datetime": "2020-01-01T00:00:00Z",
+            "start_datetime": "2024-01-01T00:00:00Z",
             "end_datetime": "2024-12-31T23:59:59Z",
-            "title": "ERA5-Land weekly volumetric soil moisture — Europe 1 km",
-            "health:data_type": "covariate",
+            "health:data_type": "outcome",
+            "health:measure": "count",
+            "health:disease_codes": ["ICD10:A92.3"],
+            "health:case_status": ["probable", "confirmed"],
+            "health:spatial_unit": "NUTS-2021:3",
             "health:temporal_resolution": "weekly",
             "health:week_system": "iso_8601",
-            "health:spatial_unit": "grid_1km",
-            "health:access_level": "open",
-            "health:gdpr_status": "open_data",
-            "health:data_source_system": "era5_land",
+            "health:personal_data": "aggregated",
         },
+        stac_extensions=[HEALTH_EXT],
     )
-    new_item.stac_extensions = [
-        "https://stac-extensions.github.io/health/v0.1.0/schema.json"
-    ]
-
-    print("=== Created Item ===")
-    print(f"ID: {new_item.id}")
-    print(f"Extensions: {new_item.stac_extensions}")
-    print(json.dumps(get_health_fields(new_item), indent=2))
-    print()
-
-    # 5. Validate an Item against the JSON Schema
-    print("=== Validation ===")
-    try:
-        item.validate()
-        print(f"{item.id}: valid")
-    except Exception as e:
-        print(f"{item.id}: INVALID — {e}")
-
-    # 6. Search by health fields
-    results = search_items_by_health(
-        all_items, data_type="vector_occurrence", country="DEU"
-    )
-    print("\n=== Search: vector_occurrence in DEU ===")
-    for it in results:
-        print(f"  {it.id}")
-
-    results = search_items_by_health(all_items, disease_code="A92.3")
-    print("\n=== Search: disease A92.3 (WNV) ===")
-    for it in results:
-        dt = it.properties.get("health:data_type")
-        print(f"  [{dt}] {it.id}")
-
-    # 7. Build an LLM search prompt
-    print("\n=== LLM prompt for: 'temperature data in France' ===")
-    prompt = build_search_prompt("temperature data in France")
-    print(prompt[:300] + "...")
+    jsonschema.validate(new_item.to_dict(), SCHEMA)
+    print("\n=== Created Item (valid against local Health schema) ===")
+    print(json.dumps(health_fields(new_item), indent=2))

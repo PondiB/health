@@ -1,8 +1,8 @@
 {
-  "stac_version": "1.0.0",
+  "stac_version": "1.1.0",
   "stac_extensions": [
     "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
-    "https://stac-extensions.github.io/health/v0.1.0/schema.json"
+    "https://stac-extensions.github.io/health/v0.2.0/schema.json"
   ],
   "type": "Feature",
   "id": "laridae-seabirds-global-distribution",
@@ -45,27 +45,32 @@
     "end_datetime": "2025-12-31T23:59:59Z",
     "title": "Laridae (gulls, terns, skimmers) distribution — global",
     "description": "Distribution and colony density maps for Laridae (gulls, terns, and other seabirds) at global extent. Seabird colonies are sentinel sites for HPAI spillover and maintenance. Distinguishes terns, gulls, and other seabird subfamilies. Produced by INRAE for GEOAI4EI wildlife-interface and spillover scenarios.",
-    "health:data_type": "host_distribution",
-    "health:disease_codes": [
-      "J09"
-    ],
-    "health:pathogen_taxon_ids": [
-      "NCBITaxon:102793"
-    ],
-    "health:spatial_unit": "grid_1km",
-    "health:temporal_resolution": "annual",
-    "health:access_level": "consortium_only",
-    "health:gdpr_status": "open_data",
-    "health:data_source_system": "inrae",
     "proj:code": "EPSG:4326",
-    "health:keywords": [
+    "keywords": [
       "Laridae",
       "gulls",
       "terns",
       "seabirds",
       "HPAI",
       "colony density"
-    ]
+    ],
+    "providers": [
+      {
+        "name": "INRAE",
+        "roles": [
+          "producer"
+        ]
+      }
+    ],
+    "health:data_type": "host",
+    "health:measure": "abundance",
+    "health:pathogen_taxa": [
+      "NCBITaxon:102793"
+    ],
+    "health:host_taxa": [
+      "GBIF:9316"
+    ],
+    "health:temporal_resolution": "annual"
   },
   "links": [
     {
@@ -81,8 +86,7 @@
       "title": "Gull colony density (GeoTIFF)",
       "roles": [
         "data"
-      ],
-      "health:data_type": "host_distribution"
+      ]
     },
     "terns": {
       "href": "https://example.com/geoai4ei/laridae-terns-distribution.tif",
@@ -90,8 +94,7 @@
       "title": "Tern colony density (GeoTIFF)",
       "roles": [
         "data"
-      ],
-      "health:data_type": "host_distribution"
+      ]
     }
   }
 }

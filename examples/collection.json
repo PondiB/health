@@ -1,8 +1,8 @@
 {
-  "stac_version": "1.0.0",
+  "stac_version": "1.1.0",
   "stac_extensions": [
     "https://stac-extensions.github.io/item-assets/v1.0.0/schema.json",
-    "https://stac-extensions.github.io/health/v0.1.0/schema.json"
+    "https://stac-extensions.github.io/health/v0.2.0/schema.json"
   ],
   "type": "Collection",
   "id": "geoai4ei-covariates-europe",
@@ -17,7 +17,10 @@
     "MODIS",
     "Fourier",
     "epidemic-intelligence",
-    "Europe"
+    "Europe",
+    "Fourier processed",
+    "climate",
+    "vegetation"
   ],
   "extent": {
     "spatial": {
@@ -39,21 +42,11 @@
       ]
     }
   },
-  "health:data_type": "covariate",
-  "health:spatial_coverage": [
-    "DEU",
-    "FRA",
-    "ITA",
-    "ESP",
-    "SWE",
-    "FIN",
-    "NOR",
-    "POL",
-    "ROU",
-    "GRC"
-  ],
-  "health:access_level": "open",
   "summaries": {
+    "datetime": {
+      "minimum": "2000-01-01T00:00:00Z",
+      "maximum": "2024-12-31T23:59:59Z"
+    },
     "health:data_type": [
       "covariate"
     ],
@@ -63,11 +56,7 @@
       "monthly",
       "annual",
       "multi_year"
-    ],
-    "datetime": {
-      "minimum": "2000-01-01T00:00:00Z",
-      "maximum": "2024-12-31T23:59:59Z"
-    }
+    ]
   },
   "item_assets": {
     "data": {
@@ -113,15 +102,5 @@
       "href": "https://creativecommons.org/licenses/by/4.0/",
       "title": "CC BY 4.0"
     }
-  ],
-  "health:keywords": [
-    "covariate",
-    "ERA5",
-    "VIIRS",
-    "MODIS",
-    "Fourier processed",
-    "climate",
-    "vegetation",
-    "epidemic-intelligence"
   ]
 }

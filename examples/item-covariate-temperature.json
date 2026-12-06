@@ -1,9 +1,10 @@
 {
-  "stac_version": "1.0.0",
+  "stac_version": "1.1.0",
   "stac_extensions": [
     "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
     "https://stac-extensions.github.io/scientific/v1.0.0/schema.json",
-    "https://stac-extensions.github.io/health/v0.1.0/schema.json"
+    "https://stac-extensions.github.io/version/v1.2.0/schema.json",
+    "https://stac-extensions.github.io/health/v0.2.0/schema.json"
   ],
   "type": "Feature",
   "id": "era5-land-t2m-daily-eu-2000-2020",
@@ -46,23 +47,27 @@
     "end_datetime": "2020-12-31T23:59:59Z",
     "title": "ERA5-Land daily air temperature at 2 m — Europe 1 km (2000–2020)",
     "description": "Daily air temperature at 2 meters above surface from ERA5-Land reanalysis, spatially enhanced to 1 km resolution for Europe. Covariate for tick-borne and mosquito-borne disease modelling (MOOD project).",
-    "health:data_type": "covariate",
-    "health:temporal_resolution": "daily",
-    "health:spatial_unit": "grid_1km",
-    "health:access_level": "open",
-    "health:gdpr_status": "open_data",
-    "health:data_source_system": "era5_land",
-    "health:data_version": "1.0.0",
     "proj:code": "EPSG:4326",
     "sci:doi": "10.5281/zenodo.14987469",
     "sci:citation": "Metz, M. et al. (2025). ERA5-Land daily: Air temperature at 2 meter above surface (2000–2020) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.14987469",
-    "health:keywords": [
+    "keywords": [
       "air temperature",
       "ERA5-Land",
       "reanalysis",
       "daily",
       "2m temperature"
-    ]
+    ],
+    "providers": [
+      {
+        "name": "European Centre for Medium-Range Weather Forecasts (ECMWF)",
+        "roles": [
+          "producer"
+        ]
+      }
+    ],
+    "version": "1.0.0",
+    "health:data_type": "covariate",
+    "health:temporal_resolution": "daily"
   },
   "links": [
     {
@@ -87,8 +92,7 @@
       "title": "Daily 2 m air temperature (ZIP of GeoTIFFs)",
       "roles": [
         "data"
-      ],
-      "health:data_type": "covariate"
+      ]
     }
   }
 }

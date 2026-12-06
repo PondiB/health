@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://stac-extensions.github.io/health/v0.1.0/schema.json#",
+  "$id": "https://stac-extensions.github.io/health/v0.2.0/schema.json#",
   "title": "Health Extension",
-  "description": "STAC Health Extension for geospatial epidemic-intelligence datasets (covariates, vectors, hosts, outcomes, and model outputs).",
+  "description": "STAC Health Extension for epidemic-intelligence datasets: health outcomes, vectors, hosts, covariates, environmental samples, digital signals and model outputs.",
   "oneOf": [
     {
       "$comment": "STAC Items",
@@ -32,14 +32,21 @@
                   "$ref": "#/definitions/fields"
                 },
                 {
-                  "$ref": "#/definitions/item_conditionals"
+                  "$ref": "#/definitions/conditionals"
                 }
               ]
             },
             "assets": {
               "type": "object",
               "additionalProperties": {
-                "$ref": "#/definitions/fields"
+                "allOf": [
+                  {
+                    "$ref": "#/definitions/fields"
+                  },
+                  {
+                    "$ref": "#/definitions/conditionals"
+                  }
+                ]
               }
             }
           }
@@ -146,7 +153,7 @@
         "stac_extensions": {
           "type": "array",
           "contains": {
-            "const": "https://stac-extensions.github.io/health/v0.1.0/schema.json"
+            "const": "https://stac-extensions.github.io/health/v0.2.0/schema.json"
           }
         }
       }
@@ -154,81 +161,98 @@
     "require_any_field": {
       "anyOf": [
         {"required": ["health:data_type"]},
+        {"required": ["health:measure"]},
         {"required": ["health:disease_codes"]},
-        {"required": ["health:pathogen_taxon_ids"]},
-        {"required": ["health:vector_species"]},
+        {"required": ["health:pathogen_taxa"]},
+        {"required": ["health:vector_taxa"]},
+        {"required": ["health:host_taxa"]},
+        {"required": ["health:case_status"]},
+        {"required": ["health:disaggregation"]},
         {"required": ["health:spatial_unit"]},
-        {"required": ["health:spatial_unit_version"]},
         {"required": ["health:temporal_resolution"]},
         {"required": ["health:week_system"]},
-        {"required": ["health:spatial_coverage"]},
-        {"required": ["health:access_level"]},
-        {"required": ["health:gdpr_status"]},
-        {"required": ["health:data_version"]},
-        {"required": ["health:data_source_system"]},
-        {"required": ["health:data_as_of"]},
-        {"required": ["health:completeness_score"]},
-        {"required": ["health:uncertainty_type"]},
-        {"required": ["health:keywords"]}
+        {"required": ["health:personal_data"]}
       ]
     },
-    "data_type": {
-      "type": "string",
-      "enum": [
-        "case_reports",
-        "mortality",
-        "incidence_rate",
-        "mortality_rate",
-        "vector_occurrence",
-        "host_distribution",
-        "covariate",
-        "model_output",
-        "environmental_sampling"
-      ]
+    "curie_list": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9._-]*:\\S+$"
+      }
     },
     "fields": {
       "type": "object",
       "properties": {
         "health:data_type": {
-          "$ref": "#/definitions/data_type"
+          "type": "string",
+          "enum": [
+            "outcome",
+            "vector",
+            "host",
+            "covariate",
+            "environmental_sample",
+            "digital_signal",
+            "model_output"
+          ]
         },
-        "health:keywords": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "minLength": 1
-          }
+        "health:measure": {
+          "type": "string",
+          "enum": [
+            "line_list",
+            "event",
+            "count",
+            "rate",
+            "prevalence",
+            "presence_only",
+            "presence_absence",
+            "abundance",
+            "suitability",
+            "other"
+          ]
         },
         "health:disease_codes": {
+          "$ref": "#/definitions/curie_list"
+        },
+        "health:pathogen_taxa": {
+          "$ref": "#/definitions/curie_list"
+        },
+        "health:vector_taxa": {
+          "$ref": "#/definitions/curie_list"
+        },
+        "health:host_taxa": {
+          "$ref": "#/definitions/curie_list"
+        },
+        "health:case_status": {
           "type": "array",
           "minItems": 1,
+          "uniqueItems": true,
           "items": {
             "type": "string",
-            "minLength": 1
+            "enum": [
+              "suspected",
+              "probable",
+              "confirmed",
+              "unspecified"
+            ]
           }
         },
-        "health:pathogen_taxon_ids": {
+        "health:disaggregation": {
           "type": "array",
           "minItems": 1,
+          "uniqueItems": true,
           "items": {
             "type": "string",
-            "minLength": 1
-          }
-        },
-        "health:vector_species": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "minLength": 1
+            "enum": [
+              "sex",
+              "gender",
+              "age"
+            ]
           }
         },
         "health:spatial_unit": {
-          "type": "string",
-          "minLength": 1
-        },
-        "health:spatial_unit_version": {
           "type": "string",
           "minLength": 1
         },
@@ -238,6 +262,7 @@
             "event",
             "daily",
             "weekly",
+            "dekadal",
             "monthly",
             "quarterly",
             "annual",
@@ -249,61 +274,17 @@
           "type": "string",
           "enum": [
             "iso_8601",
-            "ecdc",
             "mmwr"
           ]
         },
-        "health:spatial_coverage": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "pattern": "^[A-Z]{3}$"
-          }
-        },
-        "health:access_level": {
-          "type": "string",
-          "enum": [
-            "open",
-            "registered",
-            "controlled_access",
-            "consortium_only"
-          ]
-        },
-        "health:gdpr_status": {
-          "type": "string",
-          "enum": [
-            "open_data",
-            "aggregated_published",
-            "anonymised",
-            "pseudonymised",
-            "restricted_identifiable"
-          ]
-        },
-        "health:data_version": {
-          "type": "string",
-          "minLength": 1
-        },
-        "health:data_source_system": {
-          "type": "string",
-          "minLength": 1
-        },
-        "health:data_as_of": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "health:completeness_score": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
-        },
-        "health:uncertainty_type": {
+        "health:personal_data": {
           "type": "string",
           "enum": [
             "none",
-            "prediction_interval",
-            "posterior_variance",
-            "ensemble_spread"
+            "aggregated",
+            "anonymised",
+            "pseudonymised",
+            "identifiable"
           ]
         }
       },
@@ -312,7 +293,7 @@
       },
       "additionalProperties": false
     },
-    "item_conditionals": {
+    "conditionals": {
       "allOf": [
         {
           "$comment": "Weekly series require an explicit week numbering system.",
