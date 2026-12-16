@@ -19,11 +19,18 @@ and one conditional (`health:week_system`). Fields that duplicated core STAC or 
 - `denominator` link relation for `rate` data.
 - `dekadal` value for `health:temporal_resolution`.
 - Example: Eurostat `hlth_cd_asdr2` standardised death rate by NUTS 2 (rate, sex/age, denominator link).
+- Usage rules, without schema changes: meaning of disease codes and taxa on non-outcome data; modelled host and
+  vector distributions are `model_output`; animal infection is `outcome`; omit `health:temporal_resolution`
+  for time-invariant data; weeks that are neither ISO 8601 nor MMWR use `other`.
+- Scope note: pathogen sequences, software and non-spatial laboratory or clinical data are out of scope.
+- Reused extensions: non-SPDX licences, authentication extension for registered access, `sci:publications`,
+  and a `describedby` link to a HealthDCAT-AP record for EHDS access conditions.
 
 ### Changed
 
 - `health:data_type` values: `outcome`, `vector`, `host`, `covariate`, `environmental_sample`,
   `digital_signal`, `model_output`. Count, rate and mortality distinctions moved to `health:measure`.
+  `covariate` now includes intervention predictors such as vaccination coverage.
 - `health:disease_codes`, `health:pathogen_taxa`, `health:vector_taxa`, `health:host_taxa` require
   prefixed identifiers (`ICD10:`, `ICD11:`, `SNOMEDCT:`, `NCBITaxon:`, `GBIF:`) and unique items.
 - Renamed `health:pathogen_taxon_ids` to `health:pathogen_taxa` and `health:vector_species` to `health:vector_taxa`.
@@ -51,6 +58,8 @@ and one conditional (`health:week_system`). Fields that duplicated core STAC or 
 
 ### Fixed
 
+- Schema: a weekly asset no longer fails validation when its Item's properties set `health:week_system`;
+  assets inherit it, as Item values apply to all assets.
 - GBIF keys in examples pointed to other species: *Aedes sticticus* `1652209` → `1651405`,
   *Dermacentor reticulatus* `2178242` → `2183432`, *Culex pipiens*/*modestus* `1652237`/`4525843` → `1652991`/`1653695`.
 - Pathogen taxa: `NCBITaxon:1980471` (Hantaan orthohantavirus) → `1980442` (*Orthohantavirus*) for the common vole;

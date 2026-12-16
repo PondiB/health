@@ -16,6 +16,9 @@ aggregated in space and time, and whether the payload contains personal data. Ev
 keywords, providers, licences, versions, citations, CRS, grids, tabular schemas) uses core STAC or an existing
 extension; see [Reused extensions](#reused-extensions).
 
+Out of scope: pathogen sequences and phylogenies, software, and laboratory or clinical data without a geographic
+reference.
+
 - Examples:
   - Outcomes: [RVF weekly case counts](examples/item-outcome-rvf.json),
     [Eurostat standardised death rate by NUTS 2](examples/item-outcome-eurostat-mortality-rate.json)
@@ -61,6 +64,10 @@ The fields in the table below can be used in these parts of STAC documents:
 Field values set on an Item apply to all of its assets. Set a field on an asset only where the asset differs,
 e.g. a modelled suitability layer (`model_output`) inside a `vector` Item.
 
+On `outcome` and `environmental_sample` data, `health:disease_codes` and the taxa fields name what was measured.
+On other data types they name the diseases and organisms the data are relevant to, e.g. a temperature layer
+prepared for West Nile virus models. Omit them when the data are not specific to any disease.
+
 ### Data Type
 
 | Value | Meaning |
@@ -68,10 +75,15 @@ e.g. a modelled suitability layer (`model_output`) inside a `vector` Item.
 | `outcome` | Observed health outcomes in people or animals: cases, deaths, notifications, serosurveys |
 | `vector` | Arthropod vector occurrence, abundance or infection |
 | `host` | Host or reservoir species distribution, abundance or competence |
-| `covariate` | Environmental, demographic or health-system predictor |
+| `covariate` | Environmental, demographic, health-system or intervention predictor, e.g. vaccination coverage |
 | `environmental_sample` | Pathogen detection in environmental samples, e.g. wastewater |
 | `digital_signal` | Event-based or digital surveillance: news, social media, search trends |
 | `model_output` | Modelled risk, suitability, nowcast or forecast |
+
+Use `model_output` whenever the values are modelled, including distribution models of vectors and hosts; find such
+data through `health:vector_taxa` or `health:host_taxa` rather than `health:data_type`. Infection or exposure
+measured in animals, e.g. a serosurvey in livestock, is `outcome`; the distribution, abundance or competence of a
+host species is `host`.
 
 ### Measure
 
@@ -129,6 +141,9 @@ Recommended forms: `<scheme>-<version>:<level>` or `<scheme>:<level>` when the v
 | `multi_year` | One value over several years, e.g. Fourier-processed or climatological composites |
 | `other` | Another cadence; explain in `description` |
 
+Omit this field for data that do not vary in time, such as elevation or soil type. If weeks follow neither
+ISO 8601 nor MMWR, use `other` and describe the weeks in `description`.
+
 ### Personal Data
 
 | Value | Meaning |
@@ -147,8 +162,11 @@ Set this field on `outcome`, `environmental_sample` and `digital_signal` data. A
 | Concern | Use |
 | --- | --- |
 | Keywords, providers, licence, created/updated | Core STAC (common metadata) |
+| Licence without an SPDX identifier, e.g. a data use agreement | Core STAC: `license` set to `other` and a link with `rel` set to `license` |
+| Access that needs an account or registration | [authentication](https://github.com/stac-extensions/authentication): `auth:schemes`, `auth:refs` |
+| Access conditions, legal basis, purpose and Health Data Access Body (EHDS) | A [HealthDCAT-AP](https://data.health.europa.eu/healthdcat-ap/releases/latest/) record, linked with `rel` set to `describedby` |
 | Dataset version | [version](https://github.com/stac-extensions/version): `version` |
-| DOI and citation | [scientific](https://github.com/stac-extensions/scientific): `sci:doi`, `sci:citation` |
+| DOI, citation and related publications | [scientific](https://github.com/stac-extensions/scientific): `sci:doi`, `sci:citation`, `sci:publications` |
 | CRS and grid | [projection](https://github.com/stac-extensions/projection) |
 | Multi-dimensional arrays | [datacube](https://github.com/stac-extensions/datacube) |
 | Tabular columns | [table](https://github.com/stac-extensions/table) |
