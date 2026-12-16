@@ -23,7 +23,8 @@ and one conditional (`health:week_system`). Fields that duplicated core STAC or 
   vector distributions are `model_output`; animal infection is `outcome`; omit `health:temporal_resolution`
   for time-invariant data; weeks that are neither ISO 8601 nor MMWR use `other`.
 - Scope note: pathogen sequences, software and non-spatial laboratory or clinical data are out of scope.
-- Reused extensions: non-SPDX licences, authentication extension for registered access, `sci:publications`.
+- Reused extensions: non-SPDX licences, authentication extension for registered access, `sci:publications`,
+  and a `describedby` link to a HealthDCAT-AP record for EHDS access conditions.
 
 ### Changed
 

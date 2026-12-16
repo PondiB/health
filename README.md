@@ -164,6 +164,7 @@ Set this field on `outcome`, `environmental_sample` and `digital_signal` data. A
 | Keywords, providers, licence, created/updated | Core STAC (common metadata) |
 | Licence without an SPDX identifier, e.g. a data use agreement | Core STAC: `license` set to `other` and a link with `rel` set to `license` |
 | Access that needs an account or registration | [authentication](https://github.com/stac-extensions/authentication): `auth:schemes`, `auth:refs` |
+| Access conditions, legal basis, purpose and Health Data Access Body (EHDS) | A [HealthDCAT-AP](https://data.health.europa.eu/healthdcat-ap/releases/latest/) record, linked with `rel` set to `describedby` |
 | Dataset version | [version](https://github.com/stac-extensions/version): `version` |
 | DOI, citation and related publications | [scientific](https://github.com/stac-extensions/scientific): `sci:doi`, `sci:citation`, `sci:publications` |
 | CRS and grid | [projection](https://github.com/stac-extensions/projection) |
