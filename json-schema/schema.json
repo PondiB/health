@@ -39,14 +39,30 @@
             "assets": {
               "type": "object",
               "additionalProperties": {
-                "allOf": [
-                  {
-                    "$ref": "#/definitions/fields"
-                  },
-                  {
-                    "$ref": "#/definitions/conditionals"
-                  }
-                ]
+                "$ref": "#/definitions/fields"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "Assets inherit health:week_system from Item properties; check assets only when the Item sets none.",
+          "if": {
+            "properties": {
+              "properties": {
+                "not": {
+                  "required": [
+                    "health:week_system"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assets": {
+                "additionalProperties": {
+                  "$ref": "#/definitions/conditionals"
+                }
               }
             }
           }
